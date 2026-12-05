@@ -15,6 +15,7 @@ find_package(glfw3 CONFIG REQUIRED)
 
 add_executable(DeltaRescue
     src/main.cpp
+    src/audio.cpp
     third_party/src/gl.c
 )
 
@@ -26,6 +27,17 @@ target_include_directories(DeltaRescue PRIVATE
 target_link_libraries(DeltaRescue PRIVATE
     glfw
     OpenGL::GL
+)
+
+# Windows built-in sound player (MCI) used by src/audio.cpp
+if(WIN32)
+    target_link_libraries(DeltaRescue PRIVATE winmm)
+endif()
+
+# Put the sound next to the executable too
+add_custom_command(TARGET DeltaRescue POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:DeltaRescue>/assets
 )
 
 if(MSVC)
